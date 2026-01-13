@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Girls Safety – Mobile Emergency</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Segoe UI, Arial,sans-serif;background:linear-gradient(135deg,#fce4ec,#ede7f6);}
+header{background:linear-gradient(135deg,#c2185b,#6a1b9a);color:#fff;padding:35px 15px;text-align:center;}
+header h1{margin:0;font-size:30px;} header p{margin-top:8px;font-size:16px;}
+.container{max-width:600px;margin:-20px auto 30px;padding:15px;}
+.card{background:#fff;border-radius:18px;padding:22px;margin-bottom:22px;box-shadow:0 10px 25px rgba(0,0,0,.15);}
+h2{color:#6a1b9a;margin-top:0;}
+label{font-weight:600;display:block;margin-top:10px;}
+input{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #ccc;font-size:16px;}
+button{width:100%;border:none;border-radius:40px;padding:18px;font-size:20px;cursor:pointer;color:#fff;margin-top:10px;}
+.panic{background:#d50000;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+.green{background:#2e7d32;}
+.gray{background:#455a64;}
+.blue{background:#1565c0;}
+.box{background:#f3f3f3;padding:14px;border-radius:10px;margin-top:12px;font-size:15px;}
+footer{text-align:center;color:#555;padding:15px;font-size:14px;}
+</style>
+</head>
+<body>
+<header>
+<h1>🔴 Girls Safety Emergency</h1>
+<p>Mobile-Only Real Working Version</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Person & Family Details</h2>
+<label>Name</label>
+<input id="name" placeholder="Enter your name">
+<label>Family Emergency Numbers (comma separated)</label>
+<input id="family" placeholder="e.g. 9876543210,9123456789">
+</div>
+
+<div class="card" style="text-align:center;">
+<h2>🔴 PANIC BUTTON</h2>
+<p>Calls • SMS • WhatsApp • Live Location</p>
+<button class="panic" onclick="panic()">🚨 ACTIVATE PANIC</button>
+<button class="green" onclick="startLive()">📡 Start Live Location</button>
+<button class="gray" onclick="stopLive()">⏹ Stop Live Location</button>
+</div>
+
+<div class="card">
+<h2>📍 Location</h2>
+<button class="blue" onclick="getLocation()">Get Location</button>
+<div id="loc" class="box">Location not shared yet.</div>
+</div>
+
+<div class="card">
+<h2>👮 Nearest Police Station</h2>
+<button class="blue" onclick="findPolice()">Find Nearest Police Station</button>
+<div id="police" class="box">Location required.</div>
+</div>
+
+<div class="card">
+<h2>India Emergency Numbers</h2>
+<ul>
+<li>Police: <b>112</b></li>
+<li>Women Helpline: <b>181</b></li>
+<li>NCW: <b>1091</b></li>
+<li>Child Safety: <b>1098</b></li>
+</ul>
+</div>
+
+</div>
+
+<footer>Girls Safety • Real Mobile Emergency System</footer>
+
+<script>
+let lat=null, lon=null, watchId=null;
+
+function getLocation(){
+if(!navigator.geolocation){alert('GPS not supported');return;}
+navigator.geolocation.getCurrentPosition(p=>{
+lat=p.coords.latitude; lon=p.coords.longitude;
+document.getElementById('loc').innerHTML=`<b>Latitude:</b> ${lat}<br><b>Longitude:</b> ${lon}<br>`+
+`<a href='https://www.google.com/maps?q=${lat},${lon}' target='_blank'>Open in Maps</a>`;
+},()=>alert('Location permission denied'));
+}
+
+function startLive(){
+if(watchId) return;
+watchId=navigator.geolocation.watchPosition(p=>{
+lat=p.coords.latitude; lon=p.coords.longitude;
+document.getElementById('loc').innerHTML=`<b>LIVE LOCATION</b><br>Lat:${lat}<br>Lon:${lon}`;
+},{enableHighAccuracy:true});
+}
+
+function stopLive(){if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}}
+
+function panic(){
+getLocation();
+setTimeout(()=>{
+callEmergency();
+sendSMS();
+sendWhatsApp();
+},1500);
+}
+
+function callEmergency(){window.location.href='tel:9651525845';}
+
+function sendSMS(){
+const name=document.getElementById('name').value||'Unknown';
+const family=document.getElementById('family').value;
+if(!family||!lat||!lon) return;
+const msg=`EMERGENCY! Name:${name} Location:https://www.google.com/maps?q=${lat},${lon}`;
+window.location.href=`sms:${family},112?body=${encodeURIComponent(msg)}`;
+}
+
+function sendWhatsApp(){
+const name=document.getElementById('name').value||'Unknown';
+if(!lat||!lon) return;
+const msg=`EMERGENCY! Name:${name} Location:https://www.google.com/maps?q=${lat},${lon}`;
+window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function findPolice(){
+if(!lat||!lon){alert('Get location first');return;}
+window.open(`https://www.google.com/maps/search/nearest+police+station/@${lat},${lon},15z`,'_blank');
+}
+</script>
+
+</body>
+</html>
